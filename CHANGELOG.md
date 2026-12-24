@@ -1,5 +1,12 @@
 # Changelog
 
+## [3.1.0](https://github.com/unraid/js-standards/compare/js-standards-v3.0.0...js-standards-v3.1.0) (2026-12-24)
+
+
+### Features
+
+* **eslint:** add an opt-in Phoenix LiveView preset ([#64](https://github.com/unraid/js-standards/issues/64)) ([84d2f7f](https://github.com/unraid/js-standards/commit/84d2f7f25c1c86386cfd103b9e661005c42edc89))
+
 ## [3.0.0](https://github.com/unraid/js-standards/compare/js-standards-v2.1.0...js-standards-v3.0.0) (2026-09-09)
 
 
