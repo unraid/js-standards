@@ -18,6 +18,7 @@
     "./eslint/base": "./src/eslint/base.js",
     "./eslint/nuxt": "./src/eslint/nuxt.js",
     "./eslint/worker": "./src/eslint/worker.js",
+    "./eslint/liveview": "./src/eslint/liveview.js",
     "./eslint/node": "./src/eslint/node.js",
     "./eslint/typescript": "./src/eslint/typescript.js",
     "./eslint/quality": "./src/eslint/quality.js",

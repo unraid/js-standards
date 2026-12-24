@@ -10,18 +10,18 @@ instead of a dozen drifting ones.
 
 ## What's inside
 
-The ESLint config is split into **composable concerns**. The three ready-made
-presets (`base` / `nuxt` / `worker`) just stack the concerns in the right order
-and append Prettier last; pull individual concerns when you want finer control.
+The ESLint config is split into **composable concerns**. The presets combine
+these rules and put Prettier last. You can also import individual concerns.
 
 **Presets (start here):**
 
-| Export          | = concerns                                            | For                                        |
-| --------------- | ----------------------------------------------------- | ------------------------------------------ |
-| `eslint/base`   | ignores + typescript + quality + testing              | Plain TS libs / Node packages              |
-| `eslint/worker` | base + cloudflare-workers                             | Non-Nuxt Workers / services                |
-| `eslint/node`   | base + Node runtime globals (no Workers builtin bans) | AWS Lambda handlers / Node services & CLIs |
-| `eslint/nuxt`   | base + cloudflare-workers + vue + webGUI globals      | Nuxt 4 apps on Workers                     |
+| Export            | = concerns                                            | For                                        |
+| ----------------- | ----------------------------------------------------- | ------------------------------------------ |
+| `eslint/base`     | ignores + typescript + quality + testing              | Plain TS libs / Node packages              |
+| `eslint/worker`   | base + cloudflare-workers                             | Non-Nuxt Workers / services                |
+| `eslint/liveview` | base + browser globals + hook rules                   | Phoenix LiveView apps                      |
+| `eslint/node`     | base + Node runtime globals (no Workers builtin bans) | AWS Lambda handlers / Node services & CLIs |
+| `eslint/nuxt`     | base + cloudflare-workers + vue + webGUI globals      | Nuxt 4 apps on Workers                     |
 
 **Concerns (compose your own):**
 
@@ -95,6 +95,30 @@ export default [...base, ...strictSize];
   function bodies is left alone.
 
 ## Framework concerns
+
+### Phoenix LiveView
+
+Use the LiveView preset for browser code that mounts Phoenix hooks.
+
+```js
+import liveView from "@unraid/js-standards/eslint/liveview";
+
+export default liveView({
+  hooks: ["js/**/*.{js,ts}"],
+  lookupIgnores: ["js/**/__tests__/**", "js/documentTheme.js"],
+});
+```
+
+Phoenix binds `this` to each hook instance. The preset allows that pattern in
+`hooks`. It flags document-wide ID lookups and inline event handlers that
+accept no payload. Several copies of a view can share one page, so look up elements inside
+`this.el` and check which instance an event targets.
+
+Set `scopedHooks` to apply the lookup and event rules to a narrower set of files.
+It defaults to `hooks`. Use `lookupIgnores` for tests and modules that own a
+document-wide element. Empty test, spec and Cypress files still fail. Helpers
+can live alongside them. If you run Oxlint first, append the Oxlint config
+described below.
 
 ### Vue / Nuxt
 
