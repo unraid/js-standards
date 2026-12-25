@@ -1,5 +1,13 @@
 # Changelog
 
+## [3.1.1](https://github.com/unraid/js-standards/compare/js-standards-v3.1.0...js-standards-v3.1.1) (2026-12-25)
+
+
+### Bug Fixes
+
+* **eslint:** stop eslint --fix from deleting flagged comments ([be1be5a](https://github.com/unraid/js-standards/commit/be1be5a01adba6e9dddee1c542a038cb90a05943))
+* **eslint:** stop ignoring source folders named runtime or public ([be1be5a](https://github.com/unraid/js-standards/commit/be1be5a01adba6e9dddee1c542a038cb90a05943))
+
 ## [3.1.0](https://github.com/unraid/js-standards/compare/js-standards-v3.0.0...js-standards-v3.1.0) (2026-12-24)
 
 
