@@ -28,11 +28,20 @@ const sharedOxlintConfig = fileURLToPath(
   new URL("../oxlint/base.json", import.meta.url),
 );
 
+// eslint-plugin-oxlint also copies the Oxlint config's ignorePatterns into a
+// global ignore block. For the shared base those are the same patterns every
+// preset already ignores. A second copy at the end of the config would undo any
+// un-ignore a repository placed before it, so leave it out.
+const COPIED_IGNORES = "oxlint/oxlint-config-ignore-patterns";
+
 /**
  * @param {string} [oxlintConfigPath] Path to the oxlint config whose enabled
  *   rules should be disabled in ESLint. Defaults to this package's shared base.
  * @returns {import("eslint").Linter.Config[]}
  */
 export default function oxlintDisable(oxlintConfigPath = sharedOxlintConfig) {
-  return buildFromOxlintConfigFile(oxlintConfigPath);
+  const configs = buildFromOxlintConfigFile(oxlintConfigPath);
+  return oxlintConfigPath === sharedOxlintConfig
+    ? configs.filter(({ name }) => name !== COPIED_IGNORES)
+    : configs;
 }

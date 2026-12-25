@@ -21,6 +21,53 @@ import importX from "eslint-plugin-import-x";
 import comments from "@eslint-community/eslint-plugin-eslint-comments/configs";
 import deslop from "eslint-plugin-deslop";
 
+/**
+ * Turns a rule's autofix into an editor suggestion. `eslint --fix` then leaves
+ * the code alone, and the report still offers the same edit.
+ *
+ * @param {import("eslint").Rule.RuleModule} rule
+ * @param {string} suggestion What the suggested edit does.
+ * @returns {import("eslint").Rule.RuleModule}
+ */
+const suggestInsteadOfFix = (rule, suggestion) => ({
+  ...rule,
+  meta: {
+    ...rule.meta,
+    fixable: undefined,
+    hasSuggestions: true,
+    messages: { ...rule.meta.messages, suggestInsteadOfFix: suggestion },
+  },
+  create(context) {
+    const report = ({ fix, ...descriptor }) => {
+      context.report(
+        fix
+          ? {
+              ...descriptor,
+              suggest: [{ messageId: "suggestInsteadOfFix", fix }],
+            }
+          : descriptor,
+      );
+    };
+    return rule.create(Object.create(context, { report: { value: report } }));
+  },
+});
+
+// deslop/no-obvious-comments guesses: it flags any comment that names the
+// variable declared on the next line. Its autofix deletes the comment, so
+// `eslint --fix` would remove useful explanations without review.
+//
+// The rule is replaced on the deslop plugin itself, not on a copy. ESLint
+// refuses two different objects under one plugin name, and every copy of this
+// package, older ones included, registers this same object. A rule that has no
+// autofix (already wrapped, or changed upstream) is left as it is.
+const obviousComments = deslop.rules["no-obvious-comments"];
+if (obviousComments.meta.fixable) {
+  deslop.rules["no-obvious-comments"] = suggestInsteadOfFix(
+    obviousComments,
+    "Remove the comment.",
+  );
+}
+
 export default [
   js.configs.recommended,
   unicorn.configs.recommended,

@@ -19,7 +19,6 @@
     "**/.output/**",
     "**/.wrangler/**",
     "**/.vite/**",
-    "**/runtime/**",
     "**/dist/**",
     "**/build/**",
     "**/coverage/**",

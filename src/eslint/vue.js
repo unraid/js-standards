@@ -13,7 +13,39 @@
  */
 import { createConfigForNuxt } from "@nuxt/eslint-config/flat";
 
+/**
+ * Nuxt's global ignores skip every folder named `public`, meant for its static
+ * folders. That also hides source folders with the same name, such as
+ * `server/api/public`. Ignore only the folders Nuxt serves as static files:
+ * `public/` and `server/public/`, in the app and in each layer under
+ * `layers/`. A repository that moves them with `dir.public` or another layer
+ * folder ignores the new folder in its own config.
+ */
+const NUXT_ANY_PUBLIC_FOLDER = "**/public";
+const NUXT_STATIC_FOLDERS = [
+  "public/",
+  "server/public/",
+  "layers/*/public/",
+  "layers/*/server/public/",
+];
+
+// createConfigForNuxt() also adds a block built from the repository's own
+// .gitignore, named "gitignore". Its patterns are the repository's to keep.
+const isNuxtIgnoreBlock = (config) =>
+  config.name !== "gitignore" &&
+  Array.isArray(config.ignores) &&
+  Object.keys(config).every((key) => key === "ignores" || key === "name");
+
 const nuxtConfigs = await createConfigForNuxt().toConfigs();
+// createConfigForNuxt() builds new config objects on every call, so changing
+// them here affects only this preset.
+for (const config of nuxtConfigs) {
+  if (isNuxtIgnoreBlock(config)) {
+    config.ignores = config.ignores.flatMap((pattern) =>
+      pattern === NUXT_ANY_PUBLIC_FOLDER ? NUXT_STATIC_FOLDERS : [pattern],
+    );
+  }
+}
 
 const FETCH_IN_SETUP_MESSAGE =
   "Load data with useFetch()/useAsyncData(), not a top-level await $fetch() in setup. Reserve $fetch() for user-triggered requests (event handlers, mutations).";
