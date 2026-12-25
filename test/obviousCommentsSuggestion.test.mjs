@@ -44,3 +44,15 @@ test("the warning still offers removing the comment", () => {
   assert.equal(SOURCE.slice(...suggested.range), COMMENT);
   assert.equal(suggested.text, "");
 });
+
+test("two copies of the quality concern load together", async () => {
+  // A second module instance stands in for a second installed copy of this
+  // package that shares the same deslop install.
+  const { default: copy } = await import("../src/eslint/quality.js?copy");
+  const messages = linter
+    .verify(SOURCE, [...config, ...copy], {
+      filename: path.resolve("orders.js"),
+    })
+    .filter(({ ruleId }) => ruleId === "deslop/no-obvious-comments");
+  assert.equal(messages.length, 1);
+});

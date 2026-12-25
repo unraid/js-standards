@@ -55,7 +55,12 @@ const suggestInsteadOfFix = (rule, suggestion) => ({
 // deslop/no-obvious-comments guesses: it flags any comment that names the
 // variable declared on the next line. Its autofix deletes the comment, so
 // `eslint --fix` would remove useful explanations without review.
-const deslop = {
+//
+// ESLint refuses two different objects under one plugin name. Two copies of
+// this package can share one deslop install, so the wrapped plugin is kept on
+// that install and every copy uses the same object.
+const WRAPPED_DESLOP = Symbol.for("@unraid/js-standards/deslop");
+deslopPlugin[WRAPPED_DESLOP] ??= {
   ...deslopPlugin,
   rules: {
     ...deslopPlugin.rules,
@@ -65,6 +70,7 @@ const deslop = {
     ),
   },
 };
+const deslop = deslopPlugin[WRAPPED_DESLOP];
 
 export default [
   js.configs.recommended,
