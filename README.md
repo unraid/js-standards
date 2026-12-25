@@ -94,6 +94,38 @@ export default [...base, ...strictSize];
   transfer, request dedupe, consistent pending/error state). `$fetch()` inside
   function bodies is left alone.
 
+## What the shared ignores skip
+
+`eslint/ignores` (part of every preset) skips dependencies, build output and
+generated files: `node_modules`, `dist`, `build`, `.output`, `.nuxt`,
+`.wrangler`, `.vite`, `coverage`, `*.generated.ts`, `worker-configuration.d.ts`
+and every other `.d.ts` file. `oxlint/base.json` lists the same patterns, and
+the Oxlint dedupe concern copies them into ESLint.
+
+- **Ordinary folder names are linted.** The lists do not skip folders named
+  `runtime`, and the Vue/Nuxt concern skips only the root `public/` static
+  folder, not every folder named `public`. Nuxt modules keep their code in
+  `runtime/`, and server routes can live under `public/`. If your build writes
+  to a folder with an ordinary name, ignore it in your own config:
+
+  ```js
+  import node from "@unraid/js-standards/eslint/node";
+
+  // esbuild writes the Lambda bundle to runtime/.
+  export default [...node, { ignores: ["runtime/**"] }];
+  ```
+
+  Oxlint's `extends` does not carry `ignorePatterns` over, so Oxlint skips only
+  what `.gitignore` and your own `.oxlintrc.json` `ignorePatterns` list.
+
+- **Declaration files are not linted, on purpose.** A `.d.ts` file holds only
+  types, and most of these rules are written for runtime code. On one
+  repository's 14 hand-written declaration files the rules reported 6 problems
+  and no defects: 3 were false positives (`unicorn/require-module-specifiers`
+  on the `export {}` that makes a declaration file a module) and 2 were style
+  preferences. The TypeScript compiler still checks every use of a
+  declaration.
+
 ## Framework concerns
 
 ### Phoenix LiveView

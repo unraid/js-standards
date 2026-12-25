@@ -13,7 +13,30 @@
  */
 import { createConfigForNuxt } from "@nuxt/eslint-config/flat";
 
+/**
+ * Nuxt's global ignores skip every folder named `public`, meant for the static
+ * folder. That also hides source folders with the same name, such as
+ * `server/api/public`. Nuxt's static folder is the root `public/`
+ * folder, so ignore only that one. A repository that moves it with
+ * `dir.public` ignores the new folder in its own config.
+ */
+const NUXT_ANY_PUBLIC_FOLDER = "**/public";
+const NUXT_STATIC_FOLDER = "public/";
+
+const isGlobalIgnoreBlock = (config) =>
+  Array.isArray(config.ignores) &&
+  Object.keys(config).every((key) => key === "ignores" || key === "name");
+
 const nuxtConfigs = await createConfigForNuxt().toConfigs();
+// createConfigForNuxt() builds new config objects on every call, so changing
+// them here affects only this preset.
+for (const config of nuxtConfigs) {
+  if (isGlobalIgnoreBlock(config)) {
+    config.ignores = config.ignores.map((pattern) =>
+      pattern === NUXT_ANY_PUBLIC_FOLDER ? NUXT_STATIC_FOLDER : pattern,
+    );
+  }
+}
 
 const FETCH_IN_SETUP_MESSAGE =
   "Load data with useFetch()/useAsyncData(), not a top-level await $fetch() in setup. Reserve $fetch() for user-triggered requests (event handlers, mutations).";
