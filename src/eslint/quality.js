@@ -19,7 +19,52 @@ import unicorn from "eslint-plugin-unicorn";
 import sonarjs from "eslint-plugin-sonarjs";
 import importX from "eslint-plugin-import-x";
 import comments from "@eslint-community/eslint-plugin-eslint-comments/configs";
-import deslop from "eslint-plugin-deslop";
+import deslopPlugin from "eslint-plugin-deslop";
+
+/**
+ * Turns a rule's autofix into an editor suggestion. `eslint --fix` then leaves
+ * the code alone, and the report still offers the same edit.
+ *
+ * @param {import("eslint").Rule.RuleModule} rule
+ * @param {string} suggestion What the suggested edit does.
+ * @returns {import("eslint").Rule.RuleModule}
+ */
+const suggestInsteadOfFix = (rule, suggestion) => ({
+  ...rule,
+  meta: {
+    ...rule.meta,
+    fixable: undefined,
+    hasSuggestions: true,
+    messages: { ...rule.meta.messages, suggestInsteadOfFix: suggestion },
+  },
+  create(context) {
+    const report = ({ fix, ...descriptor }) => {
+      context.report(
+        fix
+          ? {
+              ...descriptor,
+              suggest: [{ messageId: "suggestInsteadOfFix", fix }],
+            }
+          : descriptor,
+      );
+    };
+    return rule.create(Object.create(context, { report: { value: report } }));
+  },
+});
+
+// deslop/no-obvious-comments guesses: it flags any comment that names the
+// variable declared on the next line. Its autofix deletes the comment, so
+// `eslint --fix` would remove useful explanations without review.
+const deslop = {
+  ...deslopPlugin,
+  rules: {
+    ...deslopPlugin.rules,
+    "no-obvious-comments": suggestInsteadOfFix(
+      deslopPlugin.rules["no-obvious-comments"],
+      "Remove the comment.",
+    ),
+  },
+};
 
 export default [
   js.configs.recommended,

@@ -87,6 +87,8 @@ export default [...base, ...strictSize];
 - **Escape hatches** — `eslint-comments` bans blanket / undescribed
   `eslint-disable`.
 - **Redundant comments** — deslop flags comments that just restate the code.
+  It guesses, so it only warns, and removing the comment is an editor
+  suggestion: `eslint --fix` never deletes a comment.
 - **Nuxt data fetching** (nuxt/vue preset) — reserves `$fetch()` for
   user-triggered requests (event handlers, mutations) and flags data-loading
   `$fetch()` — a top-level `await $fetch()` in `<script setup>` or `$fetch()`
