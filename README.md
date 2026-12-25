@@ -101,14 +101,14 @@ export default [...base, ...strictSize];
 `eslint/ignores` (part of every preset) skips dependencies, build output and
 generated files: `node_modules`, `dist`, `build`, `.output`, `.nuxt`,
 `.wrangler`, `.vite`, `coverage`, `*.generated.ts`, `worker-configuration.d.ts`
-and every other `.d.ts` file. `oxlint/base.json` lists the same patterns, and
-the Oxlint dedupe concern copies them into ESLint.
+and every other `.d.ts` file. `oxlint/base.json` lists the same patterns.
 
 - **Ordinary folder names are linted.** The lists do not skip folders named
-  `runtime`, and the Vue/Nuxt concern skips only the root `public/` static
-  folder, not every folder named `public`. Nuxt modules keep their code in
-  `runtime/`, and server routes can live under `public/`. If your build writes
-  to a folder with an ordinary name, ignore it in your own config:
+  `runtime`. The Vue/Nuxt concern skips only the folders Nuxt serves as static
+  files (`public/` and `server/public/`, in the app and in each layer under
+  `layers/`), not every folder named `public`. Nuxt modules keep their code in
+  `runtime/`, and server routes can live under `server/api/public/`. If your
+  build writes to a folder with an ordinary name, ignore it in your own config:
 
   ```js
   import node from "@unraid/js-standards/eslint/node";
@@ -117,16 +117,22 @@ the Oxlint dedupe concern copies them into ESLint.
   export default [...node, { ignores: ["runtime/**"] }];
   ```
 
-  Oxlint's `extends` does not carry `ignorePatterns` over, so Oxlint skips only
-  what `.gitignore` and your own `.oxlintrc.json` `ignorePatterns` list.
+  An un-ignore works the same way, for example
+  `{ ignores: ["!types/**/*.d.ts"] }`. Put it after the preset; it may come
+  before or after the Oxlint dedupe.
 
-- **Declaration files are not linted, on purpose.** A `.d.ts` file holds only
-  types, and most of these rules are written for runtime code. On one
-  repository's 14 hand-written declaration files the rules reported 6 problems
-  and no defects: 3 were false positives (`unicorn/require-module-specifiers`
-  on the `export {}` that makes a declaration file a module) and 2 were style
-  preferences. The TypeScript compiler still checks every use of a
-  declaration.
+- **Oxlint does not inherit these ignores.** Oxlint's `extends` does not carry
+  `ignorePatterns` over, so Oxlint skips only what `.gitignore` and your own
+  `.oxlintrc.json` `ignorePatterns` list.
+
+- **ESLint does not lint declaration files, on purpose.** A `.d.ts` file holds
+  only types, and most of these rules are written for runtime code. In one
+  repository's 14 hand-written declaration files, ESLint's most common report
+  was a false positive: `unicorn/require-module-specifiers` flagged the
+  `export {}` that makes a declaration file a module, in 3 files. Most of the
+  rest were style preferences. The TypeScript compiler still checks every use
+  of a declaration. Oxlint, set up as in the consumer quick start, does lint
+  `.d.ts` files.
 
 ## Framework concerns
 
