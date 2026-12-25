@@ -129,8 +129,8 @@ and every other `.d.ts` file. `oxlint/base.json` lists the same patterns.
   only types, and most of these rules are written for runtime code. In one
   repository's 14 hand-written declaration files, ESLint's most common report
   was a false positive: `unicorn/require-module-specifiers` flagged the
-  `export {}` that makes a declaration file a module, in 3 files. Most of the
-  rest were style preferences. The TypeScript compiler still checks every use
+  `export {}` that makes a declaration file a module, in 3 files. Several of
+  the rest were style preferences. The TypeScript compiler still checks every use
   of a declaration. Oxlint, set up as in the consumer quick start, does lint
   `.d.ts` files.
 

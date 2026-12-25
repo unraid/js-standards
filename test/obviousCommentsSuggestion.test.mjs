@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import path from "node:path";
 import { test } from "node:test";
 import { Linter } from "eslint";
+import deslop from "eslint-plugin-deslop";
 import quality from "../src/eslint/quality.js";
 
 // deslop/no-obvious-comments flags any comment that names the variable declared
@@ -55,4 +56,23 @@ test("two copies of the quality concern load together", async () => {
     })
     .filter(({ ruleId }) => ruleId === "deslop/no-obvious-comments");
   assert.equal(messages.length, 1);
+});
+
+test("an older copy that registers deslop directly loads too", () => {
+  // Releases up to 3.1.0 register the deslop plugin object as it is.
+  const olderCopy = {
+    plugins: { deslop },
+    rules: { "deslop/no-obvious-comments": "warn" },
+  };
+  const { output, messages } = linter.verifyAndFix(
+    SOURCE,
+    [...config, olderCopy],
+    { filename: path.resolve("orders.js") },
+  );
+  assert.equal(output, SOURCE);
+  assert.equal(
+    messages.filter(({ ruleId }) => ruleId === "deslop/no-obvious-comments")
+      .length,
+    1,
+  );
 });

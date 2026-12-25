@@ -19,7 +19,7 @@ import unicorn from "eslint-plugin-unicorn";
 import sonarjs from "eslint-plugin-sonarjs";
 import importX from "eslint-plugin-import-x";
 import comments from "@eslint-community/eslint-plugin-eslint-comments/configs";
-import deslopPlugin from "eslint-plugin-deslop";
+import deslop from "eslint-plugin-deslop";
 
 /**
  * Turns a rule's autofix into an editor suggestion. `eslint --fix` then leaves
@@ -56,21 +56,17 @@ const suggestInsteadOfFix = (rule, suggestion) => ({
 // variable declared on the next line. Its autofix deletes the comment, so
 // `eslint --fix` would remove useful explanations without review.
 //
-// ESLint refuses two different objects under one plugin name. Two copies of
-// this package can share one deslop install, so the wrapped plugin is kept on
-// that install and every copy uses the same object.
-const WRAPPED_DESLOP = Symbol.for("@unraid/js-standards/deslop");
-deslopPlugin[WRAPPED_DESLOP] ??= {
-  ...deslopPlugin,
-  rules: {
-    ...deslopPlugin.rules,
-    "no-obvious-comments": suggestInsteadOfFix(
-      deslopPlugin.rules["no-obvious-comments"],
-      "Remove the comment.",
-    ),
-  },
-};
-const deslop = deslopPlugin[WRAPPED_DESLOP];
+// The rule is replaced on the deslop plugin itself, not on a copy. ESLint
+// refuses two different objects under one plugin name, and every copy of this
+// package, older ones included, registers this same object. A rule that has no
+// autofix (already wrapped, or changed upstream) is left as it is.
+const obviousComments = deslop.rules["no-obvious-comments"];
+if (obviousComments.meta.fixable) {
+  deslop.rules["no-obvious-comments"] = suggestInsteadOfFix(
+    obviousComments,
+    "Remove the comment.",
+  );
+}
 
 export default [
   js.configs.recommended,
